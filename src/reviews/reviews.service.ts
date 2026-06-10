@@ -100,7 +100,7 @@ export class ReviewsService {
     };
 
     // Reviews + total count + aggregate stats in one round-trip
-    const [rows, total, aggregate, ratingCounts] = await this.prisma.$transaction([
+    const [rows, total, aggregate] = await this.prisma.$transaction([
       this.prisma.review.findMany({
         where,
         skip,
@@ -114,13 +114,13 @@ export class ReviewsService {
         _avg:   { rating: true },
         _count: { rating: true },
       }),
-      this.prisma.review.groupBy({
-        by:      ['rating'],
-        where:   { productId },
-        _count:  { rating: true },
-        orderBy: { rating: 'asc' },
-      }),
     ]);
+    const ratingCounts = await this.prisma.review.groupBy({
+      by:      ['rating'],
+      where:   { productId },
+      _count:  { rating: true },
+      orderBy: { rating: 'asc' },
+    });
 
     // Build 1–5 star distribution
     const ratingDistribution: Record<string, number> = {

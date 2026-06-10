@@ -12,7 +12,6 @@ import {
   IsNumber,
   Min,
   Max,
-  IsDecimal,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 

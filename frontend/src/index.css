@@ -1,0 +1,220 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Google Fonts import fallback ───────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap');
+
+/* ── CSS Design Tokens ──────────────────────────────────────────────────── */
+:root {
+  --orange-main:   #c2410c;
+  --orange-dark:   #9a3412;
+  --orange-deeper: #7c2d12;
+  --orange-deep:   #4e1c04;
+  --white:         #ffffff;
+  --white-soft:    #fff8f0;
+  --white-muted:   rgba(255, 255, 255, 0.68);
+  --white-faint:   rgba(255, 255, 255, 0.12);
+  --btn-text:      #7c2d12;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse at 8% -5%, rgba(255, 200, 120, 0.18) 0%, transparent 45%),
+      radial-gradient(ellipse at 95% 105%, rgba(90, 25, 5, 0.35) 0%, transparent 50%),
+      linear-gradient(160deg, #c2410c 0%, #b03c0a 50%, #c8480e 100%);
+    background-attachment: fixed;
+    color: #ffffff;
+    font-family: 'Outfit', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Syne', system-ui, sans-serif;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  /* ── Scrollbar ───────────────────────────────────────────────────────── */
+  ::-webkit-scrollbar       { width: 5px; }
+  ::-webkit-scrollbar-track { background: #9a3412; }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.65); }
+
+  /* ── Selection ───────────────────────────────────────────────────────── */
+  ::selection {
+    background: rgba(255, 255, 255, 0.28);
+    color: #7c2d12;
+  }
+}
+
+@layer components {
+  /* ── Input field ─────────────────────────────────────────────────────── */
+  .input-field {
+    @apply w-full rounded-xl px-4 py-3
+           focus:outline-none focus:border-transparent
+           transition-all duration-200;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 0.9375rem;
+  }
+  .input-field::placeholder { color: rgba(255, 255, 255, 0.45); }
+  .input-field:focus {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  /* ── Card ────────────────────────────────────────────────────────────── */
+  .card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(6px);
+  }
+
+  .card-hover {
+    @apply card;
+  }
+  .card-hover:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 200, 69, 0.4);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(255, 200, 69, 0.15);
+    transform: translateY(-2px);
+  }
+
+  /* ── Section container ───────────────────────────────────────────────── */
+  .section-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* ── Section title ───────────────────────────────────────────────────── */
+  .section-title {
+    font-family: 'Syne', system-ui, sans-serif;
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  /* ── Button primary (white on orange) ───────────────────────────────── */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: #ffffff;
+    color: #9a3412;
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    letter-spacing: 0.01em;
+    padding: 0.875rem 2rem;
+    border-radius: 0.875rem;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: all 0.2s ease;
+  }
+  .btn-primary:hover {
+    background: #fff5ee;
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: scale(0.97); }
+}
+
+@layer utilities {
+  /* ── Text gradient (gold accent on orange) ───────────────────────────── */
+  .text-gradient {
+    background: linear-gradient(135deg, #ffe6a8 0%, #ffc845 50%, #ffe6a8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Gold shimmer text ───────────────────────────────────────────────── */
+  .text-shimmer {
+    background: linear-gradient(
+      90deg,
+      #ffc845 0%,
+      #ffe6a8 30%,
+      #ffffff 50%,
+      #ffe6a8 70%,
+      #ffc845 100%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+  }
+
+  /* ── Glass (Navbar on scroll) ────────────────────────────────────────── */
+  .glass {
+    backdrop-filter: blur(20px) saturate(1.6);
+    background: rgba(154, 52, 18, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  /* ── Orange glow ─────────────────────────────────────────────────────── */
+  .coffee-glow {
+    box-shadow: 0 0 40px rgba(255, 255, 255, 0.2);
+  }
+
+  /* ── Hero background ─────────────────────────────────────────────────── */
+  .hero-bg {
+    background:
+      radial-gradient(ellipse at 15% 50%, rgba(255, 130, 40, 0.45) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 15%, rgba(240, 90, 20, 0.35) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 95%, rgba(100, 30, 5, 0.7) 0%, transparent 55%),
+      linear-gradient(160deg, #c2410c 0%, #9a3412 50%, #c2410c 100%);
+  }
+
+  /* ── Noise texture overlay ───────────────────────────────────────────── */
+  .noise::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.04;
+  }
+
+  /* ── Divider ─────────────────────────────────────────────────────────── */
+  .divider-warm {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%);
+  }
+
+  /* ── Gold badge ──────────────────────────────────────────────────────── */
+  .badge-caramel {
+    background: rgba(255, 200, 69, 0.14);
+    border: 1px solid rgba(255, 200, 69, 0.3);
+    color: #ffd966;
+    border-radius: 9999px;
+    padding: 0.25rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+}

@@ -11,6 +11,7 @@ import { CreateReservationDto } from './dto/create-reservation.dto';
 import { UpdateReservationStatusDto } from './dto/update-reservation-status.dto';
 import { ReservationQueryDto } from './dto/reservation-query.dto';
 import { toPrismaPage, paginateFromQuery } from '../common/pagination';
+import { NotificationService } from '../notifications/notification.service';
 
 // ─── Reusable select shape ────────────────────────────────────────────────────
 const RESERVATION_SELECT = {
@@ -29,7 +30,10 @@ const RESERVATION_SELECT = {
 export class ReservationsService {
   private readonly logger = new Logger(ReservationsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   // ─── Create ───────────────────────────────────────────────────────────────
   async create(dto: CreateReservationDto) {
@@ -57,6 +61,21 @@ export class ReservationsService {
     this.logger.log(
       `Reservation created: "${reservation.fullName}" for ${dto.reservationDate} ${dto.reservationTime} (${reservation.id})`,
     );
+
+    // Send confirmation email if email address was provided
+    if (dto.email) {
+      this.notificationService
+        .sendReservationConfirmation({
+          to:              dto.email,
+          fullName:        reservation.fullName,
+          reservationDate: dto.reservationDate,
+          reservationTime: reservation.reservationTime,
+          guestsCount:     reservation.guestsCount,
+          reservationId:   reservation.id,
+          specialRequest:  reservation.specialRequest ?? undefined,
+        })
+        .catch(() => { /* logged inside NotificationService */ });
+    }
 
     return reservation;
   }

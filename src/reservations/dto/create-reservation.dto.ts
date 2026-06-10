@@ -72,4 +72,12 @@ export class CreateReservationDto {
   @IsString()
   @Length(0, 500)
   specialRequest?: string;
+
+  @ApiPropertyOptional({
+    description: 'Email address to receive confirmation (optional)',
+    example: 'guest@email.com',
+  })
+  @IsOptional()
+  @IsString()
+  email?: string;
 }

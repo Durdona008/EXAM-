@@ -1,7 +1,6 @@
 // src/auth/guards/throttler-behind-proxy.guard.ts
 import { Injectable } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { ExecutionContext } from '@nestjs/common';
 
 /**
  * Custom throttler guard that reads the real client IP from

@@ -5,6 +5,7 @@ import { ReservationStatus } from '@prisma/client';
 
 import { ReservationsService } from './reservations.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationService } from '../notifications/notification.service';
 import { createPrismaMock, PrismaMock } from '../prisma/prisma.service.mock';
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -56,6 +57,12 @@ describe('ReservationsService', () => {
       providers: [
         ReservationsService,
         { provide: PrismaService, useValue: prisma },
+        {
+          provide: NotificationService,
+          useValue: {
+            sendReservationConfirmation: jest.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile();
 
@@ -101,8 +108,6 @@ describe('ReservationsService', () => {
 
       await service.findAll({ page: 1, limit: 10, status: ReservationStatus.CONFIRMED } as any);
 
-      const [findManyCall] = prisma.$transaction.mock.calls[0][0];
-      // The call chain is captured in the $transaction array argument
       expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     });
   });

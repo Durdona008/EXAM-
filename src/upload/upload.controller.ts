@@ -7,7 +7,6 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
-  Version,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
@@ -19,7 +18,7 @@ import {
   ApiBody,
 } from '@nestjs/swagger';
 import { memoryStorage } from 'multer';
-import { AuthGuard } from '../auth/guards/auth.guard';
+import { JwtAuthGuard } from '../auth/guards/auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '@prisma/client';
@@ -29,15 +28,15 @@ import { imageFileFilter, MAX_FILE_SIZE } from './upload.constants';
 
 @ApiTags('upload')
 @ApiBearerAuth('JWT-auth')
-@UseGuards(AuthGuard, RolesGuard)
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)
-@Controller('upload')
+@Controller({ path: 'upload', version: '1' })
 export class UploadController {
   constructor(private readonly uploadService: UploadService) {}
 
   // ─── POST /upload/category-image ─────────────────────────────
   @Post('category-image')
-  @Version('1')
+
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
     FileInterceptor('image', {
@@ -88,7 +87,7 @@ export class UploadController {
 
   // ─── POST /upload/product-image ──────────────────────────────
   @Post('product-image')
-  @Version('1')
+
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
     FileInterceptor('image', {

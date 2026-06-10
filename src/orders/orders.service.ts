@@ -12,6 +12,7 @@ import { CreateOrderDto } from './dto/create-order.dto';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { OrderQueryDto } from './dto/order-query.dto';
 import { toPrismaPage, paginateFromQuery } from '../common/pagination';
+import { NotificationService } from '../notifications/notification.service';
 
 // ─── Valid status transitions ─────────────────────────────────────────────────
 const STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
@@ -32,7 +33,7 @@ const ORDER_SELECT = {
   createdAt:  true,
   updatedAt:  true,
   user: {
-    select: { id: true, email: true, username: true },
+    select: { id: true, email: true, username: true, firstName: true },
   },
   items: {
     select: {
@@ -51,7 +52,10 @@ const ORDER_SELECT = {
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   // ─── Create ───────────────────────────────────────────────────────────────
   async create(userId: string, dto: CreateOrderDto) {
@@ -107,6 +111,28 @@ export class OrdersService {
 
     this.logger.log(`Order created: ${order.id} by user ${userId} — total: ${totalPrice.toFixed(2)}`);
     return this.serializeOrder(order);
+  }
+
+  // ─── Find All (Admin) ─────────────────────────────────────────────────────
+  async findAll(query: OrderQueryDto) {
+    const { skip, take } = toPrismaPage(query.page, query.limit);
+
+    const where: Prisma.OrderWhereInput = {
+      ...(query.status && { status: query.status }),
+    };
+
+    const [rows, total] = await this.prisma.$transaction([
+      this.prisma.order.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        select: ORDER_SELECT,
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+
+    return paginateFromQuery(rows.map((o) => this.serializeOrder(o)), total, query);
   }
 
   // ─── My Orders ────────────────────────────────────────────────────────────
@@ -172,7 +198,25 @@ export class OrdersService {
     });
 
     this.logger.log(`Order ${id}: ${order.status} → ${dto.status}`);
-    return this.serializeOrder(updated);
+
+    // Send order status email (non-blocking)
+    const serialized = this.serializeOrder(updated);
+    this.notificationService
+      .sendOrderStatusUpdate({
+        to: updated.user.email,
+        firstName: updated.user.firstName ?? updated.user.username,
+        orderId: updated.id,
+        status: dto.status,
+        totalPrice: serialized.totalPrice,
+        items: updated.items.map((item) => ({
+          name: item.product.name,
+          quantity: item.quantity,
+          price: parseFloat(item.price.toString()),
+        })),
+      })
+      .catch(() => { /* logged inside NotificationService */ });
+
+    return serialized;
   }
 
   // ─── Delete ───────────────────────────────────────────────────────────────

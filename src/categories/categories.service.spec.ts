@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { CategoriesService } from './categories.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { AppCacheService } from '../cache/cache.service';
 
 const mockCategory = {
   id: 'cat-uuid-1',
@@ -24,6 +25,14 @@ const mockPrisma = {
   },
 };
 
+const mockCacheService = {
+  get: jest.fn().mockResolvedValue(null),
+  set: jest.fn().mockResolvedValue(undefined),
+  del: jest.fn().mockResolvedValue(undefined),
+  invalidateCategories: jest.fn().mockResolvedValue(undefined),
+  invalidateProducts: jest.fn().mockResolvedValue(undefined),
+};
+
 describe('CategoriesService', () => {
   let service: CategoriesService;
 
@@ -32,6 +41,7 @@ describe('CategoriesService', () => {
       providers: [
         CategoriesService,
         { provide: PrismaService, useValue: mockPrisma },
+        { provide: AppCacheService, useValue: mockCacheService },
       ],
     }).compile();
 

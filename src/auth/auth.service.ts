@@ -14,6 +14,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { JwtPayload, TokenPair } from './interfaces/jwt-payload.interface';
+import { NotificationService } from '../notifications/notification.service';
 
 @Injectable()
 export class AuthService {
@@ -25,6 +26,7 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly notificationService: NotificationService,
   ) {
     this.saltRounds = configService.get<number>('BCRYPT_SALT_ROUNDS', 12);
   }
@@ -66,6 +68,15 @@ export class AuthService {
     // Generate tokens
     const tokens = await this.generateTokens(user);
     await this.updateRefreshToken(user.id, tokens.refreshToken);
+
+    // Send welcome email (non-blocking)
+    this.notificationService
+      .sendWelcomeEmail({
+        to: user.email,
+        firstName: user.firstName ?? user.username,
+        username: user.username,
+      })
+      .catch(() => { /* already logged inside NotificationService */ });
 
     return {
       user: this.sanitizeUser(user),

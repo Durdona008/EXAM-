@@ -12,6 +12,7 @@ import { JwtRefreshStrategy } from './strategies/jwt-refresh.strategy';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtAuthGuard } from './guards/auth.guard';
 import { RolesGuard } from './guards/roles.guard';
+import { NotificationModule } from '../notifications/notification.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { RolesGuard } from './guards/roles.guard';
     PassportModule,
     JwtModule.register({}), // Dynamic config via strategies
     UsersModule,
+    NotificationModule,
   ],
   controllers: [AuthController],
   providers: [

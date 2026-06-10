@@ -7,12 +7,6 @@
  *   providers: [{ provide: PrismaService, useValue: createPrismaMock() }]
  */
 
-type DeepMock<T> = {
-  [K in keyof T]: T[K] extends (...args: any[]) => any
-    ? jest.Mock
-    : DeepMock<T[K]>;
-};
-
 function modelMock() {
   return {
     findUnique:  jest.fn(),

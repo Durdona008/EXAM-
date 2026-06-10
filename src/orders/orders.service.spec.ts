@@ -5,6 +5,7 @@ import { Prisma, OrderStatus, Role } from '@prisma/client';
 
 import { OrdersService } from './orders.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationService } from '../notifications/notification.service';
 import { createPrismaMock, PrismaMock } from '../prisma/prisma.service.mock';
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -27,7 +28,7 @@ function makeOrder(overrides: Partial<Record<string, any>> = {}) {
     status: OrderStatus.PENDING,
     createdAt: new Date(),
     updatedAt: new Date(),
-    user: { id: USER_ID, email: 'u@test.com', username: 'user' },
+    user: { id: USER_ID, email: 'u@test.com', username: 'user', firstName: 'Test' },
     items: [
       {
         id: 'item-1',
@@ -52,6 +53,12 @@ describe('OrdersService', () => {
       providers: [
         OrdersService,
         { provide: PrismaService, useValue: prisma },
+        {
+          provide: NotificationService,
+          useValue: {
+            sendOrderStatusUpdate: jest.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile();
 

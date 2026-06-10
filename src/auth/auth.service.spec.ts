@@ -9,6 +9,7 @@ import * as bcrypt from 'bcrypt';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
+import { NotificationService } from '../notifications/notification.service';
 import { createPrismaMock, PrismaMock } from '../prisma/prisma.service.mock';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -38,7 +39,6 @@ const registerDto = {
 describe('AuthService', () => {
   let service: AuthService;
   let prisma: PrismaMock;
-  let jwtService: jest.Mocked<JwtService>;
 
   beforeEach(async () => {
     prisma = createPrismaMock();
@@ -70,11 +70,16 @@ describe('AuthService', () => {
             }),
           },
         },
+        {
+          provide: NotificationService,
+          useValue: {
+            sendWelcomeEmail: jest.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile();
 
     service = module.get<AuthService>(AuthService);
-    jwtService = module.get(JwtService);
   });
 
   afterEach(() => jest.clearAllMocks());

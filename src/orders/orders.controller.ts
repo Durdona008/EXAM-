@@ -92,6 +92,22 @@ Submits a new order with one or more items.
     return this.ordersService.create(userId, dto);
   }
 
+  // ─── GET /orders (Admin all orders) ──────────────────────────────────────
+  @Get()
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get all orders (Admin)',
+    description: '**Admin only.** Returns all orders with pagination and optional status filter.',
+  })
+  @ApiResponse({ status: 200, description: 'All orders retrieved' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Forbidden — Admins only' })
+  async findAll(@Query() query: OrderQueryDto) {
+    return this.ordersService.findAll(query);
+  }
+
   // ─── GET /orders/my-orders ─────────────────────────────────────────────────
   // NOTE: placed before /:id to prevent "my-orders" being parsed as a UUID
   @Get('my-orders')

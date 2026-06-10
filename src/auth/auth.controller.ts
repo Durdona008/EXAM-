@@ -106,7 +106,7 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Profile retrieved successfully' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async getProfile(@CurrentUser() user: User) {
-    const { password, refreshToken, ...profile } = user as any;
+    const { password: _password, refreshToken: _refreshToken, ...profile } = user as any;
     return profile;
   }
 
